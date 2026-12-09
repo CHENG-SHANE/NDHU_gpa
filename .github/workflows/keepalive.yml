@@ -1,25 +1,29 @@
 name: Keep Streamlit Awake
 on:
   schedule:
-    - cron: "0 */10 * * *"
+    - cron: "23 */10 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: write 
+  contents: write
 
 jobs:
   keep-awake:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
-          ref: main 
-          
+          ref: main
+
       - name: Create empty commit
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit --allow-empty -m "Auto: Keep Streamlit app awake"
-          
-          git push origin main
+
+          for i in 1 2 3; do
+            git push origin main && exit 0
+            sleep 10
+          done
+          exit 1
